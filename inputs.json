@@ -1,0 +1,229 @@
+{
+  "layout": {
+    "points": [
+      "prep",
+      "mix",
+      "buffer",
+      "hall"
+    ],
+    "rules": [
+      {
+        "plus": "mix",
+        "minus": "buffer",
+        "minPa": 8
+      },
+      {
+        "plus": "buffer",
+        "minus": "hall",
+        "minPa": 5
+      }
+    ]
+  },
+  "segments": [
+    {
+      "probe": "p1",
+      "id": "a",
+      "plus": "mix",
+      "minus": "hall",
+      "ticks": [
+        0,
+        112
+      ]
+    },
+    {
+      "probe": "p1",
+      "id": "b",
+      "plus": "mix",
+      "minus": "buffer",
+      "ticks": [
+        112,
+        300
+      ]
+    },
+    {
+      "probe": "p2",
+      "id": "c",
+      "plus": "buffer",
+      "minus": "hall",
+      "ticks": [
+        0,
+        300
+      ]
+    }
+  ],
+  "clock": [
+    {
+      "device": "p1",
+      "offset": [
+        -1,
+        1
+      ]
+    },
+    {
+      "device": "p2",
+      "offset": [
+        -1,
+        1
+      ]
+    },
+    {
+      "device": "door",
+      "offset": [
+        -1,
+        1
+      ]
+    }
+  ],
+  "readings": [
+    {
+      "probe": "p1",
+      "tick": 100,
+      "value": 0.014,
+      "unit": "kPa",
+      "steady": true
+    },
+    {
+      "probe": "p1",
+      "tick": 109,
+      "value": 0.014,
+      "unit": "kPa",
+      "steady": true
+    },
+    {
+      "probe": "p1",
+      "tick": 114,
+      "value": 9,
+      "unit": "Pa",
+      "steady": true
+    },
+    {
+      "probe": "p1",
+      "tick": 122,
+      "value": 9,
+      "unit": "Pa",
+      "steady": true
+    },
+    {
+      "probe": "p1",
+      "tick": 130,
+      "value": 9,
+      "unit": "Pa",
+      "steady": true
+    },
+    {
+      "probe": "p2",
+      "tick": 94,
+      "value": 7,
+      "unit": "Pa",
+      "steady": true
+    },
+    {
+      "probe": "p2",
+      "tick": 102,
+      "value": 7,
+      "unit": "Pa",
+      "steady": true
+    },
+    {
+      "probe": "p2",
+      "tick": 110,
+      "value": 7,
+      "unit": "Pa",
+      "steady": true
+    },
+    {
+      "probe": "p2",
+      "tick": 118,
+      "value": 7,
+      "unit": "Pa",
+      "steady": true
+    },
+    {
+      "probe": "p2",
+      "tick": 126,
+      "value": 7,
+      "unit": "Pa",
+      "steady": true
+    },
+    {
+      "probe": "p2",
+      "tick": 134,
+      "value": 7,
+      "unit": "Pa",
+      "steady": true
+    },
+    {
+      "probe": "p2",
+      "tick": 142,
+      "value": 5.5,
+      "unit": "Pa"
+    }
+  ],
+  "movements": [
+    {
+      "id": "m1",
+      "batch": "B31",
+      "room": "mix",
+      "kind": "in",
+      "tick": 118
+    },
+    {
+      "id": "m2",
+      "batch": "B31",
+      "room": "mix",
+      "kind": "out",
+      "tick": 124
+    },
+    {
+      "id": "m3",
+      "batch": "B32",
+      "room": "buffer",
+      "kind": "in",
+      "tick": 101
+    },
+    {
+      "id": "m4",
+      "batch": "B32",
+      "room": "buffer",
+      "kind": "out",
+      "tick": 109
+    }
+  ],
+  "revisions": [
+    {
+      "id": "m1a",
+      "replaces": "m1",
+      "tick": 104
+    }
+  ],
+  "permitRequests": [
+    {
+      "id": "p31",
+      "batch": "B31",
+      "requestedAt": 150,
+      "kind": "review"
+    },
+    {
+      "id": "p32",
+      "batch": "B32",
+      "requestedAt": 151,
+      "kind": "review"
+    },
+    {
+      "id": "p31-r",
+      "batch": "B31",
+      "requestedAt": 171,
+      "kind": "recheck"
+    }
+  ],
+  "sampling": [
+    {
+      "probe": "p1",
+      "maxTrustedGap": 10
+    },
+    {
+      "probe": "p2",
+      "maxTrustedGap": 10
+    }
+  ]
+}
