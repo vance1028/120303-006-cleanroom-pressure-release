@@ -17,6 +17,9 @@ test('现场来件包含用于联调的字段关系', () => {
   assert.ok(input.clock.some(row => row.offset[0] < 0 && row.offset[1] > 0));
   assert.ok(input.readings.some(row => row.probe === 'p1' && row.tick < 112 && row.unit === 'kPa'));
   assert.ok(input.readings.filter(row => row.probe === 'p1' && row.tick > 112 && row.steady).length >= 3);
+  assert.ok(input.surveyWire.some(row=>row.fromProbe && input.surveyWire.some(probe=>probe.probe===row.fromProbe)));
+  assert.ok(input.palletWire.find(row=>row.kind==='handoff').pallets.every(id=>input.palletWire.some(row=>row.pallet===id)));
+  assert.ok(input.benchChecks.some(row=>row.knownPort!==row.reportedPort));
 });
 
 test('消息保持资料顺序并原样送达本机接收端', async t => {

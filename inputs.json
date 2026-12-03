@@ -225,5 +225,80 @@
       "probe": "p2",
       "maxTrustedGap": 10
     }
+  ],
+  "surveyWire": [
+    {
+      "probe": "p3",
+      "id": "b3",
+      "plus": "mix",
+      "minus": "buffer",
+      "tick": 122,
+      "readingPa": 6,
+      "errorPa": 0.4
+    },
+    {
+      "probe": "p4",
+      "fromProbe": "p3",
+      "id": "b4",
+      "plus": "mix",
+      "minus": "buffer",
+      "tick": 123,
+      "readingPa": 6,
+      "errorPa": 0.4
+    },
+    {
+      "probe": "p1",
+      "id": "b1",
+      "plus": "mix",
+      "minus": "buffer",
+      "tick": 122,
+      "readingPa": 9,
+      "errorPa": 0.3
+    }
+  ],
+  "benchChecks": [
+    {
+      "id": "bench-P",
+      "probe": "p3",
+      "interval": [
+        120,
+        128
+      ],
+      "knownPort": "hall",
+      "reportedPort": "buffer"
+    }
+  ],
+  "palletWire": [
+    {
+      "id": "r101",
+      "kind": "palletEnter",
+      "pallet": "pa",
+      "batch": "B31",
+      "tick": 118
+    },
+    {
+      "id": "r102",
+      "kind": "seal",
+      "pallet": "pa",
+      "seal": "v-1",
+      "tick": 125
+    },
+    {
+      "id": "r103",
+      "kind": "palletEnter",
+      "pallet": "pb",
+      "batch": "B31",
+      "tick": 105
+    },
+    {
+      "id": "r104",
+      "kind": "handoff",
+      "receipt": "receive-3",
+      "pallets": [
+        "pa",
+        "pb"
+      ],
+      "tick": 153
+    }
   ]
 }
