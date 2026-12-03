@@ -1,0 +1,15 @@
+{
+  "layout": {
+    "points": ["prep", "mix", "buffer", "hall"],
+    "rules": [
+      { "plus": "mix", "minus": "buffer", "minPa": 8 },
+      { "plus": "buffer", "minus": "hall", "minPa": 5 }
+    ]
+  },
+  "peers": {
+    "probe-peer": { "host": "127.0.0.1", "port": 9101, "streams": ["readings", "segments", "sampling", "surveyWire", "benchChecks"] },
+    "door-peer": { "host": "127.0.0.1", "port": 9102, "streams": ["movements", "revisions"] },
+    "terminal-peer": { "host": "127.0.0.1", "port": 9103, "streams": ["palletWire", "permitRequests"] }
+  },
+  "note": "物理关系 layout、测量单位（记录内 Pa/kPa）与校时偏移 clock 分属不同字段，接入时不得混同；peer 仅登记地址，开班后再建立连接。"
+}

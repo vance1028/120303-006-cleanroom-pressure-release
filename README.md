@@ -29,3 +29,55 @@
 发出控制或办理送达命令时使用 `op=command`，附请求 `id` 与业务 `data`。终端把收到的原命令写到标准输出，并回复同一 `id` 的 `kind=transport-ack`。该收讫回执仅表示终端收到字节。业务状态、动作结果或实物证明仍以对应现场来件为准。
 
 可把不同时间到达的记录放在一个文件的不同数据流中，也可为各设备进程提供不同资料文件。替身只交换所给来件，不推导设备动作或业务结果。基线测试会启动本机 TCP 及 HTTP。
+
+## 设备接入与质量交接服务
+
+`src/` 是本服务，纯 Node.js 内置模块实现，分三层：
+
+- `src/lib/units.mjs`、`clock.mjs`：单位归一（Pa/kPa 不混同）与独立网关校时的偏移展开。
+- `src/lib/topology.mjs`、`movements.mjs`、`pallets.mjs`：测量拓扑、稳态证据链、门禁暴露窗、分托盘判定。
+- `src/lib/credentials.mjs`、`engine.mjs`、`store.mjs`：只追加接入存储、放行凭据全生命周期与重算引擎。
+- `src/lib/peer-client.mjs`：按上面的 TCP 协议接入替身（分页 poll、断线按偏移续读、command 收讫）。
+- `src/lib/app.mjs`、`src/server.mjs`：HTTP 接入与办理端。
+
+### 启动与联调
+
+    node src/server.mjs --port 8080 --layout inputs.json     # 物理关系来自资料的 layout
+    node src/server.mjs --config config.example.json         # 或用配置登记各设备 peer 地址
+    node tools/demo.mjs                                      # 端到端演示（自动起服务与三个替身）
+
+接入有两种方式，可混用：设备替身经 `POST /peers/connect` + `/peers/drain` 走 TCP 分页拉取；
+联调发送端经 `POST /ingest` 收 `{stream, record}`（与 `device-feed send` 同协议）。
+两种来件都进入同一个只追加存储，消息身份以资料字段为准，传输偏移不作身份；迟到数据照常入库参与重算。
+
+### 办理流程（值班员 → 质量员）
+
+1. 值班员 `POST /shift/open` 开班；未开班时任何来件返回 `shift-closed`。
+2. 分别接驳探头、门禁、批次终端（可指向不同进程/端口），拉取各自数据流；`/peers/command`
+   只返回 `transport-ack`，业务结果仍以现场来件为准。
+3. `GET /state` 查看稳态证据链、交叉冲突、被人工校验排除的观察、各批次与托盘结论。
+   结论分 `releasable`（可放行）、`waiting`（等待 `door`/`dwell`/`probe` 证据）、
+   `held-noncompliant`（实测不合格，补交不能推翻）。
+4. 质量员 `POST /reviews` 对 `permitRequests` 办理复核：`approved`/`waiting`/`rejected-noncompliant`。
+5. `POST /credentials/issue` 仅对可放行对象签发，凭据固化当时的环境与暴露关系；
+   `GET /credentials/{id}` 随时复核固化依据与当前影响状态。
+6. `POST /handoffs` 按合批接收给出本次可转交（封存且路线完全有证）与须隔离的托盘，
+   并保留当时合批依据。
+7. 巡检补交参考切换或门禁边界后，引擎重算影响：受影响凭据转 `affected` 并暂停其转交，
+   不牵连独立区间/其他批次。影响消除后不自动恢复，质量员显式
+   `POST /credentials/{id}/confirm` 确认，或 `/reissue` 重新签发（新旧凭据互相留痕）。
+8. 已发生的下游接收在现场重测、核对封签后 `/ratify` 追认；追认范围不得超出凭据托盘，
+   合批中未受影响的托盘可隔离后继续办理。
+
+### 证据口径（与业务规则对应）
+
+- **参考段切换**：`segments` 改变探头绑定后重新取证；稳态链只在同一段内、相邻读数都报
+  `steady` 且间隔不超过 `maxTrustedGap` 时连续。`steady` 缺失按未知，不入链。
+- **校时不确定**：跨设备比较先把本地时刻按 `clock.offset` 展开成公共时标区间，
+  证明区间保守覆盖可能暴露；设备未独立校时时其测量时标不可与探头比较。
+- **两路巡检交叉**：不同独立路线在共同时间窗的值域（含 `errorPa`）不相交即判冲突，
+  冲突窗口不得挑选有利路线；`benchChecks` 人工校验只排除其参考接口与适用时段证明得了的区段。
+  `fromProbe` 转发件归并到来源探头，不算第二份独立支持。
+- **封存与分托盘**：未封存托盘经过的区间需要环境证明；封存后按实际 `seal` 确认去向，
+  同一批次的托盘可因封存状态与各自路线得到不同办理结果。
+
